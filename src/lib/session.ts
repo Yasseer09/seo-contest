@@ -6,8 +6,10 @@ import { getAuth } from "./auth";
 
 /** The signed-in user's session for this request, or null. Deduplicated per request. */
 export const getSession = cache(async () => {
+  // Read the request headers first: it marks the route dynamic before any database work.
+  const requestHeaders = await headers();
   const auth = await getAuth();
-  return auth.api.getSession({ headers: await headers() });
+  return auth.api.getSession({ headers: requestHeaders });
 });
 
 export type Session = NonNullable<Awaited<ReturnType<typeof getSession>>>;

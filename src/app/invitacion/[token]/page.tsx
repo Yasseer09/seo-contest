@@ -10,7 +10,6 @@ import {
 } from "@/components/invitations/invitation-panel";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { Wordmark } from "@/components/wordmark";
 import { getInvitationPreview } from "@/members";
 import { getDb } from "@/lib/db";
 import { getSession } from "@/lib/session";
@@ -23,7 +22,15 @@ function Shell({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Wordmark href="/login" />
+        <Link href="/login" className="flex items-center gap-2.5 text-sm" aria-label="SEA · Miembros y roles, ir a entrar">
+          <span aria-hidden className="grid size-8 place-items-center rounded-md bg-brand font-semibold text-brand-foreground">
+            S
+          </span>
+          <span className="font-semibold">SEA</span>
+          <span aria-hidden className="hidden text-muted-foreground sm:inline">
+            Miembros y roles
+          </span>
+        </Link>
         <ThemeToggle />
       </header>
       <main className="flex flex-1 items-start justify-center px-4 pt-8 pb-16 sm:pt-16">

@@ -4,8 +4,8 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Palette and type follow seabuilds.com: near-black ink, paper white, grid-paper lines,
-   the SEA red as the single accent, monospace headings over a clean sans body. */
+/* Palette and type follow seabuilds.com: near-black ink, paper white and the SEA red as
+   the single accent, monospace headings over a clean sans body. */
 @theme inline {
   --font-sans: var(--font-noto-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-noto-mono), ui-monospace, Menlo, monospace;
@@ -47,7 +47,6 @@
   --ink: #161d26;
   --paper: #ffffff;
   --grid: #dedee3;
-  --cell: 48px;
 
   --background: var(--paper);
   --foreground: var(--ink);
@@ -116,11 +115,6 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
-    background-image:
-      linear-gradient(var(--grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-    background-size: var(--cell) var(--cell);
-    background-attachment: fixed;
   }
   h1,
   h2,
@@ -130,11 +124,5 @@
   :focus-visible {
     outline: 3px solid var(--ring);
     outline-offset: 2px;
-  }
-}
-
-@media (min-width: 768px) {
-  :root {
-    --cell: 64px;
   }
 }

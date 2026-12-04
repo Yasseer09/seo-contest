@@ -76,10 +76,19 @@ describe("users", () => {
     );
   });
 
-  it("returns public fields only and NOT_FOUND for unknown users", async () => {
-    const lucia = await getUser(t.db, t.seed.userIds.lucia);
+  it("returns public fields only, to the person themselves or to someone sharing a club", async () => {
+    const { userIds: u } = t.seed;
+    const lucia = await getUser(t.db, u.lucia, u.lucia);
     expect(Object.keys(lucia).sort()).toEqual(["email", "id", "name", "status"]);
-    await expect(getUser(t.db, "missing-user")).rejects.toBeInstanceOf(NotFoundError);
+    expect((await getUser(t.db, u.lucia, u.pablo)).email).toBe("pablo.torres@sea.example");
+    expect((await getUser(t.db, u.marta, u.pablo)).name).toBe("Pablo Torres");
+    await expect(getUser(t.db, "missing-user", "missing-user")).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it("Unrelated user cannot read a profile", async () => {
+    const { userIds: u } = t.seed;
+    await expect(getUser(t.db, u.diego, u.marta)).rejects.toBeInstanceOf(AccessDeniedError);
+    await expect(getUser(t.db, u.diego, "missing-user")).rejects.toBeInstanceOf(AccessDeniedError);
   });
 
   it("lets people edit only their own global account", async () => {
@@ -112,6 +121,12 @@ describe("clubs", () => {
       "inteligencia-artificial",
       "robotica",
     ]);
+  });
+
+  it("Duplicate club name conflicts, ignoring letter case", async () => {
+    await expect(
+      createClub(t.db, t.seed.userIds.pablo, { name: "robótica", slug: "robotica-bis" }),
+    ).rejects.toBeInstanceOf(ConflictError);
   });
 
   it("does not let an inactive account create clubs", async () => {

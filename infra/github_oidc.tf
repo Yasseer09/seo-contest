@@ -16,7 +16,8 @@ locals {
 }
 
 # Only workflow runs on the main branch can assume the role. A job that sets
-# `environment:` gets a different subject claim and is refused.
+# `environment:` gets a different subject claim and is refused. The repository uses
+# GitHub's immutable subjects (owner and repo ids), so a renamed or recreated repo can't match.
 data "aws_iam_policy_document" "github_deploy_assume" {
   statement {
     actions = ["sts:AssumeRoleWithWebIdentity"]
@@ -35,7 +36,7 @@ data "aws_iam_policy_document" "github_deploy_assume" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repo}:ref:refs/heads/main"]
+      values   = ["${var.github_oidc_subject_prefix}:ref:refs/heads/main"]
     }
   }
 }

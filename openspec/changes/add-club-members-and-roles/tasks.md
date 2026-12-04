@@ -37,8 +37,8 @@ Each scenario's test is named after its `#### Scenario:` title.
 
 ## 5. Infra/CI (parallel lane)
 
-- [ ] 5.1 Write a multi-stage Dockerfile (Node 24, non-root user); verify `docker build` succeeds and the container answers its health check.
-- [ ] 5.2 Write Terraform for ECR, ECS Fargate behind an ALB in the default VPC, RDS PostgreSQL db.t4g.micro (encrypted, not public, ingress only from ECS) and Secrets Manager, in eu-north-1; verify `terraform validate` and `terraform plan` succeed.
-- [ ] 5.3 Create the GitHub OIDC role scoped to ECR push and ECS deploy for this repo; verify CI holds no long-lived AWS keys.
-- [ ] 5.4 Add the CI workflow: lint, typecheck, unit tests on PGlite, integration tests on a PostgreSQL service container, image build; verify a green run.
+- [x] 5.1 Write a multi-stage Dockerfile (Node 24, non-root user); verify `docker build` succeeds and the container answers its health check.
+- [x] 5.2 Write Terraform for ECR, ECS Fargate behind an ALB in the default VPC, RDS PostgreSQL db.t4g.micro (encrypted, not public, ingress only from ECS) and Secrets Manager, in eu-north-1; verify `terraform validate`, `terraform plan` and `terraform apply` succeed (31 resources).
+- [x] 5.3 Create the GitHub OIDC role scoped to ECR push and ECS deploy for this repo; verify CI holds no long-lived AWS keys.
+- [x] 5.4 Add the CI workflow: lint, typecheck, unit tests on PGlite, integration tests on a PostgreSQL service container, image build; verify a green run.
 - [ ] 5.5 Add the CD workflow: push to ECR and deploy the service (the app applies migrations, and the demo seed when DEMO_MODE=true, at startup); verify the deployed health URL responds.

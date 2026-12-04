@@ -1,14 +1,14 @@
 import "server-only";
-import { isDomainError, type DomainError } from "@/members";
+import { isDomainError, type DomainError, type DomainErrorCode } from "@/members";
 
-export type ActionResult = { ok: true; message: string } | { ok: false; error: string };
+export type ActionResult = { ok: true; message: string } | { ok: false; error: string; code?: DomainErrorCode };
 
 export function ok(message: string): ActionResult {
   return { ok: true, message };
 }
 
-export function fail(error: string): ActionResult {
-  return { ok: false, error };
+export function fail(error: string, code?: DomainErrorCode): ActionResult {
+  return code ? { ok: false, error, code } : { ok: false, error };
 }
 
 interface ErrorCopy {
@@ -26,13 +26,13 @@ export function toActionError(error: unknown, copy: ErrorCopy = {}): ActionResul
   }
   switch (error.code) {
     case "ACCESS_DENIED":
-      return fail(accessDeniedMessage(error));
+      return fail(accessDeniedMessage(error), error.code);
     case "NOT_FOUND":
-      return fail(copy.notFound ?? "No lo hemos encontrado. Puede que ya no exista.");
+      return fail(copy.notFound ?? "No lo hemos encontrado. Puede que ya no exista.", error.code);
     case "INVALID_INPUT":
-      return fail("Revisa los datos: hay algún campo no válido.");
+      return fail("Revisa los datos: hay algún campo no válido.", error.code);
     case "CONFLICT":
-      return fail(conflictMessage(error, copy.conflict));
+      return fail(conflictMessage(error, copy.conflict), error.code);
   }
 }
 

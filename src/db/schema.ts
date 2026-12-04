@@ -191,3 +191,34 @@ export const auditLog = pgTable(
   },
   (t) => [index("audit_log_club_created_idx").on(t.clubId, t.createdAt)],
 );
+
+// Invitations for people without an account yet. Only the SHA-256 of the link token is
+// stored; the role is always MEMBER and at most one invitation per club and email is open.
+export const invitations = pgTable(
+  "invitations",
+  {
+    id: text("id").primaryKey(),
+    clubId: text("club_id")
+      .notNull()
+      .references(() => clubs.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    role: text("role")
+      .$type<RoleName>()
+      .notNull()
+      .default("MEMBER")
+      .references(() => roles.name, { onDelete: "restrict" }),
+    tokenHash: text("token_hash").notNull().unique(),
+    invitedBy: text("invited_by").references(() => users.id, { onDelete: "set null" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+    acceptedBy: text("accepted_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("invitations_open_per_club_email").on(t.clubId, t.email).where(sql`${t.acceptedAt} is null`),
+    index("invitations_email_idx").on(t.email),
+    check("invitations_email_normalized", sql`${t.email} = lower(btrim(${t.email})) and ${t.email} like '_%@_%'`),
+    check("invitations_role_member", sql`${t.role} = 'MEMBER'`),
+  ],
+);

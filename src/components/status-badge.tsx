@@ -1,19 +1,21 @@
-import { Badge } from "@/components/ui/badge";
 import type { MembershipStatus } from "@/members";
 import { STATUS_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
-const DOT: Record<MembershipStatus, string> = {
-  active: "bg-success",
-  pending: "bg-warning",
-  inactive: "bg-muted-foreground/60",
+const TONE: Record<MembershipStatus, { dot: string; text: string }> = {
+  active: { dot: "bg-success", text: "text-muted-foreground" },
+  // Pending is the status someone has to act on, so it is the one that speaks up.
+  pending: { dot: "bg-warning", text: "font-medium text-warning" },
+  inactive: { dot: "border border-muted-foreground bg-transparent", text: "text-muted-foreground" },
 };
 
+/** Membership status as a dot plus a word, never colour alone. */
 export function StatusBadge({ status, className }: { status: MembershipStatus; className?: string }) {
+  const tone = TONE[status];
   return (
-    <Badge variant="outline" className={cn("gap-1.5 font-normal", status === "inactive" && "text-muted-foreground", className)}>
-      <span aria-hidden className={cn("size-1.5 rounded-full", DOT[status])} />
+    <span className={cn("inline-flex items-center gap-1.5 text-xs whitespace-nowrap", tone.text, className)}>
+      <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", tone.dot)} />
       {STATUS_LABELS[status]}
-    </Badge>
+    </span>
   );
 }

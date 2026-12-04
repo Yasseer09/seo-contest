@@ -4,15 +4,18 @@ import { AddMemberDialog } from "@/components/members/add-member-dialog";
 import { MemberActions, RoleSelect } from "@/components/members/member-actions";
 import { MemberFilters, type MemberFilterValues } from "@/components/members/member-filters";
 import { RequestAccessButton } from "@/components/members/request-access-button";
+import { PersonAvatar } from "@/components/person-avatar";
+import { RoleBadge } from "@/components/role-badge";
 import { StatusBadge } from "@/components/status-badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { listMembers, type MembershipStatus, type RoleName } from "@/members";
+import { listMembers, type MemberSummary, type MembershipStatus, type RoleName } from "@/members";
 import { loadClub, loadMyMembership, loadPermissions } from "@/lib/club-data";
 import { getDb } from "@/lib/db";
-import { initials, ROLE_ORDER } from "@/lib/labels";
+import { ROLE_ORDER } from "@/lib/labels";
+import { directoryControls, memberControls } from "@/lib/member-controls";
 import { requireSession } from "@/lib/session";
+import { cn } from "@/lib/utils";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -64,92 +67,133 @@ export default async function MembersPage({
     status: filters.status,
   });
   const filtered = Boolean(filters.q || filters.role || filters.status);
+  // Controls follow the viewer's effective permissions. Hiding is UX: the server checks every action.
+  const controls = directoryControls(members, permissions);
 
   return (
     <section aria-labelledby="directory-heading" className="flex flex-col gap-4">
       <h2 id="directory-heading" className="sr-only">
         Directorio de miembros
       </h2>
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <MemberFilters key={`${filters.q ?? ""}|${filters.role ?? ""}|${filters.status ?? ""}`} values={filters} />
-        <AddMemberDialog slug={club.slug} clubName={club.name} allowed={permissions.includes("members.create")} />
+        <div className="flex items-center justify-between gap-4 xl:justify-end">
+          <p className="font-mono text-xs text-muted-foreground tabular-nums" aria-live="polite">
+            {members.length === 1 ? "1 persona" : `${members.length} personas`}
+            {filtered ? " con estos filtros" : ""}
+          </p>
+          {controls.canAdd ? (
+            // The dialog belongs to the invitation lane; only its trigger's type is aligned here.
+            <div className="[&_button]:h-10 [&_button]:font-sans md:[&_button]:h-9">
+              <AddMemberDialog slug={club.slug} clubName={club.name} allowed />
+            </div>
+          ) : null}
+        </div>
       </div>
 
-      <p className="font-mono text-xs text-muted-foreground" aria-live="polite">
-        {members.length === 1 ? "1 persona" : `${members.length} personas`}
-        {filtered ? " con estos filtros" : ""}
-      </p>
-
       {members.length === 0 ? (
-        <Empty className="border border-solid bg-card">
+        <Empty className="rounded-xl border border-solid bg-card py-14">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <SearchXIcon />
             </EmptyMedia>
             <EmptyTitle>{filtered ? "Nadie coincide con la búsqueda" : "Este club aún no tiene miembros"}</EmptyTitle>
             <EmptyDescription>
-              {filtered ? "Prueba con otro nombre o quita algún filtro." : "Añade a la primera persona con su email."}
+              {filtered
+                ? "Prueba con otro nombre o quita algún filtro."
+                : controls.canAdd
+                  ? "Añade a la primera persona con el email de su cuenta SEA."
+                  : "Cuando alguien entre en el club aparecerá aquí."}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : (
-        <div className="border bg-card">
+        <div className="overflow-hidden rounded-xl border bg-card">
           <Table>
-            <TableHeader>
+            <TableHeader className="bg-muted/70">
               <TableRow className="hover:bg-transparent">
-                <TableHead className="pl-4">Persona</TableHead>
-                <TableHead className="hidden md:table-cell">Rol</TableHead>
-                <TableHead className="hidden md:table-cell">Estado</TableHead>
-                <TableHead className="hidden pr-4 text-right md:table-cell">
-                  <span className="sr-only">Acciones</span>
-                </TableHead>
+                <TableHead className="h-9 pl-4 text-xs text-muted-foreground">Persona</TableHead>
+                <TableHead className="hidden h-9 text-xs text-muted-foreground md:table-cell">Email</TableHead>
+                <TableHead className="hidden h-9 text-xs text-muted-foreground md:table-cell">Rol</TableHead>
+                <TableHead className="hidden h-9 text-xs text-muted-foreground md:table-cell">Estado</TableHead>
+                {controls.actionsColumn ? (
+                  <TableHead className="hidden h-9 pr-4 text-right md:table-cell">
+                    <span className="sr-only">Acciones</span>
+                  </TableHead>
+                ) : null}
               </TableRow>
             </TableHeader>
             <TableBody>
               {members.map((member) => (
-                <TableRow key={member.userId} className={member.status === "inactive" ? "text-muted-foreground" : undefined}>
-                  <TableCell className="py-3 pl-4">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <Avatar className="hidden size-8 sm:flex">
-                        <AvatarFallback className="font-mono text-xs">{initials(member.name)}</AvatarFallback>
-                      </Avatar>
-                      <div className="flex min-w-0 flex-col gap-0.5">
-                        <span className="flex items-center gap-1.5 font-medium text-foreground">
-                          <span className="truncate">{member.name}</span>
-                          {member.userId === user.id ? (
-                            <span className="font-mono text-xs font-normal text-muted-foreground">(tú)</span>
-                          ) : null}
-                        </span>
-                        <span className="max-w-[16rem] truncate text-xs text-muted-foreground md:max-w-none">
-                          {member.email}
-                        </span>
-                      </div>
-                    </div>
-                    {/* Phones: role, status and actions stack under the name instead of extra columns. */}
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 md:hidden">
-                      <div className="flex items-center gap-2">
-                        <RoleSelect slug={club.slug} member={member} permissions={permissions} />
-                        <StatusBadge status={member.status} />
-                      </div>
-                      <MemberActions slug={club.slug} member={member} permissions={permissions} />
-                    </div>
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell">
-                    <RoleSelect slug={club.slug} member={member} permissions={permissions} />
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell">
-                    <StatusBadge status={member.status} />
-                  </TableCell>
-                  <TableCell className="hidden pr-4 md:table-cell">
-                    <MemberActions slug={club.slug} member={member} permissions={permissions} />
-                  </TableCell>
-                </TableRow>
+                <MemberRow
+                  key={member.userId}
+                  slug={club.slug}
+                  member={member}
+                  isViewer={member.userId === user.id}
+                  {...memberControls(member, permissions)}
+                  actionsColumn={controls.actionsColumn}
+                />
               ))}
             </TableBody>
           </Table>
         </div>
       )}
     </section>
+  );
+}
+
+function MemberRow({
+  slug,
+  member,
+  isViewer,
+  changeRole,
+  actions,
+  actionsColumn,
+}: {
+  slug: string;
+  member: MemberSummary;
+  isViewer: boolean;
+  actionsColumn: boolean;
+} & ReturnType<typeof memberControls>) {
+  const inactive = member.status === "inactive";
+  const role = changeRole ? <RoleSelect slug={slug} member={member} /> : <RoleBadge role={member.role} />;
+  const rowActions = <MemberActions slug={slug} member={member} actions={actions} />;
+
+  return (
+    <TableRow>
+      <TableCell className="py-3 pl-4 whitespace-normal md:py-2.5">
+        <div className="flex min-w-0 items-center gap-3">
+          <PersonAvatar
+            name={member.name}
+            image={member.image}
+            className={cn("size-9", inactive && "opacity-60 grayscale")}
+          />
+          <div className="flex min-w-0 flex-col">
+            <span className={cn("flex items-baseline gap-1.5 font-medium", inactive && "text-muted-foreground")}>
+              <span className="truncate">{member.name}</span>
+              {isViewer ? <span className="shrink-0 text-xs font-normal text-muted-foreground">(tú)</span> : null}
+            </span>
+            <span className="truncate font-mono text-xs text-muted-foreground md:hidden">{member.email}</span>
+          </div>
+        </div>
+        {/* Phones: role, status and actions stack under the person instead of extra columns. */}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 md:hidden">
+          <div className="flex items-center gap-3">
+            {role}
+            <StatusBadge status={member.status} />
+          </div>
+          {rowActions}
+        </div>
+      </TableCell>
+      <TableCell className="hidden max-w-[22rem] truncate font-mono text-[0.8125rem] text-muted-foreground md:table-cell">
+        {member.email}
+      </TableCell>
+      <TableCell className="hidden md:table-cell">{role}</TableCell>
+      <TableCell className="hidden md:table-cell">
+        <StatusBadge status={member.status} />
+      </TableCell>
+      {actionsColumn ? <TableCell className="hidden pr-3 md:table-cell">{rowActions}</TableCell> : null}
+    </TableRow>
   );
 }
 
@@ -188,7 +232,7 @@ function NoDirectoryAccess({
             };
 
   return (
-    <Empty className="border border-solid bg-card">
+    <Empty className="rounded-xl border border-solid bg-card py-14">
       <EmptyHeader>
         <EmptyMedia variant="icon">{copy.icon}</EmptyMedia>
         <EmptyTitle>{copy.title}</EmptyTitle>

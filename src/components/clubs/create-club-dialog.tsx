@@ -57,8 +57,8 @@ export function CreateClubDialog({ variant = "default" }: { variant?: "default" 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant={variant} className="font-mono">
-          <PlusIcon data-icon="inline-start" />
+        <Button variant={variant} className="h-10 md:h-9">
+          <PlusIcon data-icon="inline-start" aria-hidden />
           Crear club
         </Button>
       </DialogTrigger>

@@ -1,0 +1,13 @@
+# Copy to terraform.tfvars (git-ignored) and change only what you need.
+# Every value below is the default.
+
+aws_region  = "eu-south-2"
+project     = "sea-miembros"
+github_repo = "lacatu5/seo-contest"
+
+# Set to false when the account already has the GitHub OIDC provider
+# (token.actions.githubusercontent.com); Terraform then looks it up.
+create_github_oidc_provider = true
+
+# Loads demo clubs and members. Set to false before real members' data goes in.
+demo_mode = true

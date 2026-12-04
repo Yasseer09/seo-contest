@@ -1,0 +1,40 @@
+# Build context: only what `pnpm install` and `pnpm build` need.
+
+# VCS, CI and agent tooling
+.git
+.github
+.claude
+.agents
+openspec
+skills-lock.json
+
+# Infrastructure
+infra
+**/.terraform
+Dockerfile
+.dockerignore
+
+# Dependencies and build output (rebuilt inside the image)
+node_modules
+**/node_modules
+.pnpm-store
+.next
+out
+dist
+*.tsbuildinfo
+
+# Local data, tests and reports
+.pglite
+coverage
+playwright-report
+test-results
+
+# Secrets and local env, at any depth: never in an image
+**/.env
+**/.env.*
+
+# OS and editor files
+.DS_Store
+.idea
+.vscode
+npm-debug.log*

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { LoginForm, type DemoAccount } from "@/components/auth/login-form";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Wordmark } from "@/components/wordmark";
@@ -25,6 +26,8 @@ function demoAccounts(): DemoAccount[] {
 }
 
 export default async function LoginPage() {
+  // Rendered per request: DEMO_MODE and the session are runtime facts, never build-time ones.
+  await connection();
   if (await getSession()) redirect("/clubs");
   const demo = isDemoMode() ? { password: DEMO_PASSWORD, accounts: demoAccounts() } : undefined;
 

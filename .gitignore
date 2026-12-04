@@ -29,3 +29,6 @@ crash.log
 
 # os / editors
 .DS_Store
+
+# next.js
+next-env.d.ts

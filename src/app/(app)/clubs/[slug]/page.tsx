@@ -81,7 +81,7 @@ export default async function MembersPage({
       </p>
 
       {members.length === 0 ? (
-        <Empty className="border bg-card">
+        <Empty className="border border-solid bg-card">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <SearchXIcon />
@@ -98,9 +98,9 @@ export default async function MembersPage({
             <TableHeader>
               <TableRow className="hover:bg-transparent">
                 <TableHead className="pl-4">Persona</TableHead>
-                <TableHead>Rol</TableHead>
+                <TableHead className="hidden md:table-cell">Rol</TableHead>
                 <TableHead className="hidden md:table-cell">Estado</TableHead>
-                <TableHead className="pr-4 text-right">
+                <TableHead className="hidden pr-4 text-right md:table-cell">
                   <span className="sr-only">Acciones</span>
                 </TableHead>
               </TableRow>
@@ -120,20 +120,27 @@ export default async function MembersPage({
                             <span className="font-mono text-xs font-normal text-muted-foreground">(tú)</span>
                           ) : null}
                         </span>
-                        <span className="max-w-[11rem] truncate text-xs text-muted-foreground sm:max-w-none">
+                        <span className="max-w-[16rem] truncate text-xs text-muted-foreground md:max-w-none">
                           {member.email}
                         </span>
-                        <StatusBadge status={member.status} className="mt-1 md:hidden" />
                       </div>
                     </div>
+                    {/* Phones: role, status and actions stack under the name instead of extra columns. */}
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 md:hidden">
+                      <div className="flex items-center gap-2">
+                        <RoleSelect slug={club.slug} member={member} permissions={permissions} />
+                        <StatusBadge status={member.status} />
+                      </div>
+                      <MemberActions slug={club.slug} member={member} permissions={permissions} />
+                    </div>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="hidden md:table-cell">
                     <RoleSelect slug={club.slug} member={member} permissions={permissions} />
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
                     <StatusBadge status={member.status} />
                   </TableCell>
-                  <TableCell className="pr-4">
+                  <TableCell className="hidden pr-4 md:table-cell">
                     <MemberActions slug={club.slug} member={member} permissions={permissions} />
                   </TableCell>
                 </TableRow>
@@ -181,7 +188,7 @@ function NoDirectoryAccess({
             };
 
   return (
-    <Empty className="border bg-card">
+    <Empty className="border border-solid bg-card">
       <EmptyHeader>
         <EmptyMedia variant="icon">{copy.icon}</EmptyMedia>
         <EmptyTitle>{copy.title}</EmptyTitle>

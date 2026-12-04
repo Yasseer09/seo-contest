@@ -5,7 +5,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 
 export default function ClubNotFound() {
   return (
-    <Empty className="border bg-card">
+    <Empty className="border border-solid bg-card">
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <SearchXIcon />

@@ -45,7 +45,7 @@ export function MemberFilters({ values }: { values: MemberFilterValues }) {
   const filtered = Boolean(values.q || values.role || values.status);
 
   return (
-    <div role="search" className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+    <search className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
       <div className="relative sm:w-72">
         <SearchIcon aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
@@ -111,6 +111,6 @@ export function MemberFilters({ values }: { values: MemberFilterValues }) {
           Quitar filtros
         </Button>
       ) : null}
-    </div>
+    </search>
   );
 }

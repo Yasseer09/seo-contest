@@ -300,10 +300,11 @@ normalización.
 
 ## Qué está comprobado y dónde
 
-| Comprobación | PGlite 0.6.1 (PostgreSQL 19, en memoria) | PostgreSQL 17.12 (Docker) | RDS / AWS |
+| Comprobación | PGlite 0.6.1 (PostgreSQL 19, en memoria) | PostgreSQL 17 (Docker local y CI de GitHub) | RDS PostgreSQL 17 (AWS, eu-north-1) |
 | --- | :---: | :---: | :---: |
-| 58 tests de integración (contrato, permisos, operaciones, restricciones, seed) | ✓ | ✓ | no ejecutado |
-| 8 tests unitarios (errores, validación, URL de conexión) | ✓ | n/a | n/a |
+| 58 tests de integración (contrato, permisos, operaciones, restricciones, seed) | ✓ | ✓ | no ejecutados |
+| 8 tests unitarios (errores, validación, URL de conexión) | ✓ | ✓ (CI) | n/a |
+| Migraciones y seed demo al arrancar la app | ✓ | ✓ (contenedor local) | ✓ (tarea ECS: login, sesión y directorio por HTTPS) |
 | Seed dos veces sin duplicar (`pnpm db:seed` ×2: 3 clubs, 12 usuarios, 16 membresías) | ✓ (`./.pglite`) | ✓ (test) | no ejecutado |
 | Bloqueo del último ADMIN con dos peticiones simultáneas | ✓ (serializadas por PGlite) | ✓ (dos conexiones reales; falla sin el bloqueo) | no ejecutado |
 | SQLite | no se usa | n/a | n/a |
@@ -319,4 +320,4 @@ normalización.
   asigne un ADMIN nuevo.
 - Las lecturas de club (`getClub`, `getClubBySlug`) son públicas a propósito: la web pública
   muestra los clubs y la solicitud de acceso las necesita.
-- Aún no se ha ejecutado contra RDS: depende del `terraform apply` del equipo.
+- La batería de tests no se ha ejecutado contra RDS (solo contra PostgreSQL 17 en Docker y en el CI). En RDS se comprobó la app desplegada: migraciones, seed, inicio de sesión y directorio.

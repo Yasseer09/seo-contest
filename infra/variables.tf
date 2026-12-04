@@ -71,3 +71,9 @@ variable "project" {
     error_message = "project must be 3-24 lowercase letters, digits or hyphens, start with a letter and not end with a hyphen."
   }
 }
+
+variable "github_oidc_subject_prefix" {
+  description = "Subject prefix in GitHub's OIDC tokens for this repository. With immutable subjects it embeds the owner and repository ids. Read it with: gh api repos/<owner>/<repo>/actions/oidc/customization/sub --jq .sub_claim_prefix"
+  type        = string
+  default     = "repo:lacatu5@116158391/seo-contest@1483804545"
+}

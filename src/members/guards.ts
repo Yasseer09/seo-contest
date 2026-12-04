@@ -116,6 +116,7 @@ export async function memberSummary(tx: Database, clubId: string, userId: string
       userId: users.id,
       name: users.name,
       email: users.email,
+      image: users.image,
       role: memberships.role,
       status: memberships.status,
     })

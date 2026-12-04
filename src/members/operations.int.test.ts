@@ -108,7 +108,7 @@ describe("clubs", () => {
     expect(await getClub(t.db, club.id)).toEqual(club);
     expect(await getPermissions(t.db, u.pablo, club.id)).toContain("club.manage");
     expect(await listMembers(t.db, u.pablo, club.id)).toEqual([
-      { userId: u.pablo, name: "Pablo Torres", email: "pablo.torres@sea.example", role: "ADMIN", status: "active" },
+      { userId: u.pablo, name: "Pablo Torres", email: "pablo.torres@sea.example", image: "/avatars/pablo.svg", role: "ADMIN", status: "active" },
     ]);
   });
 

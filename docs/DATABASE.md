@@ -175,13 +175,13 @@ del cliente. `clubId` identifica el club sobre el que se pide la operación.
 
 | Función | Permiso | Devuelve |
 | --- | --- | --- |
-| `getPermissions(db, actorId, clubId)` | — | `PermissionName[]` ordenado (vacío si no hay acceso) |
-| `hasPermission(db, actorId, clubId, permission)` | — | `boolean` |
+| `getPermissions(db, actorId, clubId)` | ninguno | `PermissionName[]` ordenado (vacío si no hay acceso) |
+| `hasPermission(db, actorId, clubId, permission)` | ninguno | `boolean` |
 | `listMembers(db, actorId, clubId, { role?, status?, search? })` | `members.read` | `{ userId, name, email, role, status }[]` |
-| `listMyClubs(db, actorId)` | — | `{ id, slug, name, role, status }[]` |
+| `listMyClubs(db, actorId)` | ninguno | `{ id, slug, name, role, status }[]` |
 | `getClub(db, clubId)` / `getClubBySlug(db, slug)` | público | `{ id, slug, name }` |
 | `createClub(db, actorId, { name, slug })` | cuenta activa | club; el actor queda como ADMIN activo |
-| `createUser(db, { name, email })` | — | `{ id, name, email, status }` |
+| `createUser(db, { name, email })` | ninguno | `{ id, name, email, status }` |
 | `getUser(db, actorId, userId)` | uno mismo o compartir club | `{ id, name, email, status }` |
 | `updateUser(db, actorId, userId, { name })` | solo uno mismo | `{ id, name, email, status }` |
 | `addMember(db, actorId, clubId, { userId } \| { email })` | `members.create` | miembro (MEMBER, activo) |
@@ -191,7 +191,7 @@ del cliente. `clubId` identifica el club sobre el que se pide la operación.
 | `assignRole(db, actorId, clubId, userId, role)` | `roles.assign` | miembro con el rol nuevo |
 | `removeMember(db, actorId, clubId, userId, { mode: "deactivate" \| "delete" })` | `members.delete` | miembro tal como queda |
 | `listAuditLog(db, actorId, clubId)` | `club.manage` | historial, del más reciente al más antiguo |
-| `getRoleMatrix(db)` | — | roles con sus permisos, leídos de la BD |
+| `getRoleMatrix(db)` | ninguno | roles con sus permisos, leídos de la BD |
 
 Ningún resultado público incluye hashes, tokens ni columnas de `accounts`, `sessions` o
 `verifications`. Un test lo verifica.
@@ -306,7 +306,7 @@ normalización.
 | 8 tests unitarios (errores, validación, URL de conexión) | ✓ | n/a | n/a |
 | Seed dos veces sin duplicar (`pnpm db:seed` ×2: 3 clubs, 12 usuarios, 16 membresías) | ✓ (`./.pglite`) | ✓ (test) | no ejecutado |
 | Bloqueo del último ADMIN con dos peticiones simultáneas | ✓ (serializadas por PGlite) | ✓ (dos conexiones reales; falla sin el bloqueo) | no ejecutado |
-| SQLite | no se usa | — | — |
+| SQLite | no se usa | n/a | n/a |
 
 ## Limitaciones pendientes
 

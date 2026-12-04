@@ -1,6 +1,5 @@
 export type DomainErrorCode = "ACCESS_DENIED" | "NOT_FOUND" | "INVALID_INPUT" | "CONFLICT";
 
-/** HTTP status a backend should answer with for each domain error code. */
 export const HTTP_STATUS_BY_CODE: Record<DomainErrorCode, number> = {
   ACCESS_DENIED: 403,
   NOT_FOUND: 404,

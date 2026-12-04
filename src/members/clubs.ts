@@ -64,7 +64,6 @@ export async function getClubBySlug(db: Database, slug: string): Promise<ClubSum
   return club;
 }
 
-/** Every club the actor belongs to, with their role and membership status there. */
 export async function listMyClubs(db: Database, actorId: string): Promise<MyClub[]> {
   const actor = parseInput(idSchema, actorId);
   const rows = await db

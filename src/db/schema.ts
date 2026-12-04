@@ -10,6 +10,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 export const ROLE_NAMES = ["ADMIN", "MANAGER", "MEMBER"] as const;
@@ -108,10 +109,11 @@ export const clubs = pgTable(
   {
     id: text("id").primaryKey(),
     slug: text("slug").notNull().unique(),
-    name: text("name").notNull().unique(),
+    name: text("name").notNull(),
     createdAt: createdAt(),
   },
   (t) => [
+    uniqueIndex("clubs_name_lower_unique").on(sql`lower(${t.name})`),
     check("clubs_slug_format", sql`${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
     check("clubs_name_not_blank", sql`btrim(${t.name}) <> ''`),
   ],

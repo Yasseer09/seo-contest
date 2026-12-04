@@ -148,11 +148,12 @@ No public function SHALL return password hashes, session tokens or any other cre
 - **THEN** the call fails with ACCESS_DENIED and no club is created
 
 ### Requirement: Club reads
-`getClub(actorId, clubId)` SHALL require members.read in that club. `listMyClubs(actorId)` SHALL return every membership of the actor, in any status, as `{clubId, clubName, role, status}`, and nothing else.
+`getClub(clubId)` and `getClubBySlug(slug)` SHALL return only the public fields `{id, slug, name}` to any caller, because the public website lists clubs and joining needs them, and SHALL fail with NOT_FOUND for an unknown club. `listMyClubs(actorId)` SHALL return every membership of the actor, in any status, as `{id, slug, name, role, status}`, and nothing else.
 
-#### Scenario: Non-member cannot read a club
-- **WHEN** a user without an active membership calls `getClub` for an existing club and for a club id that does not exist
-- **THEN** both calls fail with ACCESS_DENIED
+#### Scenario: Club reads expose public fields only
+- **WHEN** anyone calls `getClub` for an existing club
+- **THEN** the result has exactly `id`, `slug` and `name`
+- **AND** an unknown club id fails with NOT_FOUND
 
 #### Scenario: User lists own clubs
 - **GIVEN** a user who is ADMIN in Robótica and MEMBER in Ciberseguridad

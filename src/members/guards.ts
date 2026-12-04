@@ -50,9 +50,8 @@ function translateConstraintError(error: unknown): DomainError | undefined {
 }
 
 /**
- * Runs a membership write for one club. The club row is locked first, so every write
- * to the same club is serialized; the actor's permissions are then read inside the
- * transaction, after any concurrent change has committed.
+ * Locks the club row so writes to one club run one at a time, then reads the actor's
+ * permissions inside that transaction, after any concurrent change has committed.
  */
 export function inClubTransaction<T>(
   db: Database,

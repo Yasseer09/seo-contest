@@ -27,6 +27,8 @@ erDiagram
     users ||--o{ audit_log : "actor / afectado"
     users ||--o{ sessions : "Better Auth"
     users ||--o{ accounts : "Better Auth"
+    clubs ||--o{ invitations : "invita"
+    users ||--o{ invitations : "invita / acepta"
 
     users {
         text id PK
@@ -66,6 +68,15 @@ erDiagram
         text action
         text target_user_id FK
         jsonb details
+    }
+    invitations {
+        text id PK
+        text club_id FK
+        text email "normalizado"
+        text role "siempre MEMBER (CHECK)"
+        text token_hash UK "SHA-256 del token"
+        timestamptz expires_at "7 días"
+        timestamptz accepted_at
     }
 ```
 
@@ -192,6 +203,10 @@ del cliente. `clubId` identifica el club sobre el que se pide la operación.
 | `removeMember(db, actorId, clubId, userId, { mode: "deactivate" \| "delete" })` | `members.delete` | miembro tal como queda |
 | `listAuditLog(db, actorId, clubId)` | `club.manage` | historial, del más reciente al más antiguo |
 | `getRoleMatrix(db)` | ninguno | roles con sus permisos, leídos de la BD |
+| `inviteToClub(db, actorId, clubId, email)` | `members.create` | `{ id, email, expiresAt, token }` (el token solo se devuelve aquí) |
+| `getInvitationPreview(db, token)` | quien tiene el enlace | `{ club, email, state, expiresAt }` o `null` |
+| `acceptInvitation(db, actorId, token)` | cuenta activa con ese email, verificado | `{ club, member }` |
+| `hasOpenInvitation(db, email)` | uso interno del registro | `boolean` |
 
 Ningún resultado público incluye hashes, tokens ni columnas de `accounts`, `sessions` o
 `verifications`. Un test lo verifica.
@@ -298,15 +313,35 @@ La columna `users.status` tiene `default 'active'`, así que los registros de Be
 rellenan solos. Better Auth guarda el email en minúsculas, lo que cumple el `CHECK` de
 normalización.
 
+## Invitaciones
+
+Para dar de alta a alguien que aún no tiene cuenta SEA:
+
+1. En «Añadir miembro», si el email no tiene cuenta, aparece «Invitar a este club». Solo quien tiene
+   `members.create` en ese club puede invitar, y el servidor fija el rol en MEMBER.
+2. Se guarda una fila en `invitations` con el email normalizado, el club, la caducidad (7 días) y el
+   SHA-256 del token; el token en claro no se guarda. El enlace `/invitacion/<token>` se muestra una sola vez,
+   con «Copiar enlace de invitación». Invitar otra vez al mismo email no crea otra fila: renueva el
+   enlace y el anterior deja de funcionar.
+3. Better Auth solo deja registrarse a emails con una invitación abierta (hook `user.create.before`,
+   error `INVITATION_REQUIRED`) y envía un enlace de verificación.
+4. Al aceptar, el servidor comprueba que la sesión es de una cuenta activa con ese email y que el email
+   está verificado. Después consume la invitación y crea la membresía MEMBER activa en la misma
+   transacción, con la entrada `invitation.accepted` en el registro.
+
+Motivos de error (`details.reason`): `INVITATION_NOT_FOUND` e `INVITATION_EXPIRED` dan NOT_FOUND;
+`INVITATION_USED` y `ACCOUNT_EXISTS` dan CONFLICT; `EMAIL_MISMATCH` y `EMAIL_NOT_VERIFIED` dan ACCESS_DENIED.
+
 ## Qué está comprobado y dónde
 
 | Comprobación | PGlite 0.6.1 (PostgreSQL 19, en memoria) | PostgreSQL 17 (Docker local y CI de GitHub) | RDS PostgreSQL 17 (AWS, eu-north-1) |
 | --- | :---: | :---: | :---: |
-| 58 tests de integración (contrato, permisos, operaciones, restricciones, seed) | ✓ | ✓ | no ejecutados |
+| 68 tests de integración (contrato, permisos, operaciones, restricciones, seed, invitaciones) | ✓ | ✓ (Docker) | no ejecutados |
 | 8 tests unitarios (errores, validación, URL de conexión) | ✓ | ✓ (CI) | n/a |
 | Migraciones y seed demo al arrancar la app | ✓ | ✓ (contenedor local) | ✓ (tarea ECS: login, sesión y directorio por HTTPS) |
 | Seed dos veces sin duplicar (`pnpm db:seed` ×2: 3 clubs, 12 usuarios, 16 membresías) | ✓ (`./.pglite`) | ✓ (test) | no ejecutado |
 | Bloqueo del último ADMIN con dos peticiones simultáneas | ✓ (serializadas por PGlite) | ✓ (dos conexiones reales; falla sin el bloqueo) | no ejecutado |
+| Invitación en navegador: invitar, registrarse, verificar el email (enlace del log) y aceptar; otra cuenta no puede | ✓ (`pnpm dev`) | n/a | no ejecutado |
 | SQLite | no se usa | n/a | n/a |
 
 ## Limitaciones pendientes
@@ -321,3 +356,9 @@ normalización.
 - Las lecturas de club (`getClub`, `getClubBySlug`) son públicas a propósito: la web pública
   muestra los clubs y la solicitud de acceso las necesita.
 - La batería de tests no se ha ejecutado contra RDS (solo contra PostgreSQL 17 en Docker y en el CI). En RDS se comprobó la app desplegada: migraciones, seed, inicio de sesión y directorio.
+- No hay proveedor de correo. Fuera de producción, el email de verificación se escribe en el log del
+  servidor. En producción no se envía ni se registra el enlace, así que en AWS una persona invitada no
+  puede verificar su email (ni aceptar) hasta configurar un proveedor, por ejemplo Amazon SES, en
+  `src/lib/mailer.ts`.
+- No hay pantalla para listar o revocar invitaciones. Una invitación se anula renovándola, porque el
+  enlace anterior deja de valer, o esperando a que caduque.

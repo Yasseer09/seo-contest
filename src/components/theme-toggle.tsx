@@ -6,14 +6,14 @@ import { Button } from "@/components/ui/button";
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
-  const next = resolvedTheme === "dark" ? "light" : "dark";
+  // The theme is unknown on the server, so the label stays the same and the icons switch in CSS.
   return (
     <Button
       variant="ghost"
       size="icon"
-      onClick={() => setTheme(next)}
-      aria-label={next === "dark" ? "Activar tema oscuro" : "Activar tema claro"}
-      title={next === "dark" ? "Tema oscuro" : "Tema claro"}
+      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+      aria-label="Cambiar entre tema claro y oscuro"
+      title="Cambiar tema"
     >
       <SunIcon className="hidden dark:block" />
       <MoonIcon className="dark:hidden" />

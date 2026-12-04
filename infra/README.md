@@ -1,6 +1,8 @@
 # Infrastructure
 
-Terraform for the Miembros y roles app on AWS, in `eu-south-2` (Spain) by default.
+Terraform for the Miembros y roles app on AWS, in `eu-north-1` (Stockholm) by default. The
+hackathon account sits in an AWS Organization whose service control policy denies EC2 and RDS
+in every other region we tried, and `eu-south-2` (Spain) is an opt-in region it has not enabled.
 
 ```text
 internet ─HTTPS─▶ CloudFront ─HTTP :80─▶ ALB ─:3000─▶ ECS Fargate task ─TLS :5432─▶ RDS PostgreSQL 17
@@ -19,7 +21,7 @@ only accepts port 3000 from the load balancer. The database is private and only 
   `lacatu5/seo-contest`.
 - AWS credentials with admin rights on the target account: `aws sts get-caller-identity` works.
 - A default VPC in the region. If the account has none:
-  `aws ec2 create-default-vpc --region eu-south-2`.
+  `aws ec2 create-default-vpc --region eu-north-1`.
 - If `aws iam list-open-id-connect-providers` already lists `token.actions.githubusercontent.com`,
   set `create_github_oidc_provider = false` in `infra/terraform.tfvars`.
 

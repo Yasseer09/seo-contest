@@ -1,7 +1,7 @@
 # Copy to terraform.tfvars (git-ignored) and change only what you need.
 # Every value below is the default.
 
-aws_region  = "eu-south-2"
+aws_region  = "eu-north-1"
 project     = "sea-miembros"
 github_repo = "lacatu5/seo-contest"
 

@@ -29,7 +29,7 @@ None.
 - New TypeScript data module called by the app's server actions and route handlers.
 - Dependencies: drizzle-orm, drizzle-kit, @electric-sql/pglite, pg, zod.
 - Database: in-process PGlite for dev and tests, Amazon RDS PostgreSQL in AWS.
-- Parallel infra lane: ECS Fargate, ALB, RDS, ECR, Secrets Manager, GitHub Actions with OIDC, region eu-south-2.
+- Parallel infra lane: ECS Fargate, ALB, RDS, ECR, Secrets Manager, GitHub Actions with OIDC, region eu-north-1 (the only region the hackathon account allows).
 
 ## Out of scope
 

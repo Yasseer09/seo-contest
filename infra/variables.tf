@@ -1,7 +1,7 @@
 variable "aws_region" {
-  description = "AWS region for every resource."
+  description = "AWS region for every resource. The hackathon account's organization policy only allows eu-north-1."
   type        = string
-  default     = "eu-south-2"
+  default     = "eu-north-1"
 }
 
 variable "create_github_oidc_provider" {

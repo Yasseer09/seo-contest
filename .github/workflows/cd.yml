@@ -17,7 +17,8 @@ concurrency:
 jobs:
   deploy:
     name: Build, push and deploy to ECS
-    if: github.ref == 'refs/heads/main'
+    # Skipped until `terraform apply` has run and the repository variables exist.
+    if: github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != ''
     # No `environment:` key: it changes the OIDC subject claim, and the deploy
     # role only trusts `repo:<owner>/<repo>:ref:refs/heads/main`.
     runs-on: ubuntu-latest

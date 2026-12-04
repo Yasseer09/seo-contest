@@ -20,7 +20,8 @@ function createAuth(db: Database) {
       provider: "pg",
       schema: { user: users, session: sessions, account: accounts, verification: verifications },
     }),
-    emailAndPassword: { enabled: true },
+    // No public registration: accounts come from the seed or from an administrator.
+    emailAndPassword: { enabled: true, disableSignUp: true },
     databaseHooks: {
       session: {
         create: {

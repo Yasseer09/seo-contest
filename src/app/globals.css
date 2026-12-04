@@ -12,6 +12,7 @@
   --font-heading: var(--font-noto-mono), ui-monospace, Menlo, monospace;
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
+  --color-brand-text: var(--brand-text);
   --color-grid: var(--grid);
   --color-success: var(--success);
   --color-warning: var(--warning);
@@ -64,6 +65,7 @@
   --accent-foreground: var(--ink);
   --brand: #ff462e;
   --brand-foreground: var(--ink);
+  --brand-text: #cc3721;
   --success: #157a3c;
   --warning: #9a5b00;
   --destructive: #d92d20;
@@ -94,6 +96,7 @@
   --accent-foreground: #f1f2f4;
   --brand: #ff462e;
   --brand-foreground: #161d26;
+  --brand-text: #ff462e;
   --success: #4ccb7a;
   --warning: #f2b04c;
   --destructive: #ff6b57;

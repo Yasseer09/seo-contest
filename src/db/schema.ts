@@ -160,6 +160,7 @@ export const memberships = pgTable(
       .notNull()
       .references(() => clubs.id, { onDelete: "restrict" }),
     role: text("role")
+      .$type<RoleName>()
       .notNull()
       .references(() => roles.name, { onDelete: "restrict" }),
     status: text("status", { enum: MEMBERSHIP_STATUSES }).notNull().default("pending"),

@@ -17,14 +17,15 @@ data "aws_subnets" "default" {
 
 resource "aws_security_group" "alb" {
   name        = "${var.project}-alb"
-  description = "Load balancer: HTTP from the internet, forwards to the app tasks"
+  description = "Load balancer: HTTP from CloudFront, forwards to the app tasks"
   vpc_id      = data.aws_vpc.default.id
 }
 
+# Only CloudFront reaches the ALB, so nobody can skip HTTPS by calling the ALB directly.
 resource "aws_vpc_security_group_ingress_rule" "alb_http" {
   security_group_id = aws_security_group.alb.id
-  description       = "HTTP from the internet"
-  cidr_ipv4         = "0.0.0.0/0"
+  description       = "HTTP from CloudFront origin-facing servers"
+  prefix_list_id    = data.aws_ec2_managed_prefix_list.cloudfront.id
   ip_protocol       = "tcp"
   from_port         = 80
   to_port           = 80

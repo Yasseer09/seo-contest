@@ -48,7 +48,7 @@ resource "aws_ecs_task_definition" "app" {
         { name = "DB_PORT", value = tostring(aws_db_instance.main.port) },
         { name = "DB_NAME", value = aws_db_instance.main.db_name },
         { name = "DB_SSL", value = "true" },
-        { name = "BETTER_AUTH_URL", value = "http://${aws_lb.app.dns_name}" },
+        { name = "BETTER_AUTH_URL", value = "https://${aws_cloudfront_distribution.app.domain_name}" },
         { name = "DEMO_MODE", value = tostring(var.demo_mode) },
       ]
 

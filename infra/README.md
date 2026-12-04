@@ -3,13 +3,15 @@
 Terraform for the Miembros y roles app on AWS, in `eu-south-2` (Spain) by default.
 
 ```text
-internet ─HTTP :80─▶ ALB ─:3000─▶ ECS Fargate task ─TLS :5432─▶ RDS PostgreSQL 17
-                                        └─HTTPS─▶ ECR, Secrets Manager, CloudWatch Logs
+internet ─HTTPS─▶ CloudFront ─HTTP :80─▶ ALB ─:3000─▶ ECS Fargate task ─TLS :5432─▶ RDS PostgreSQL 17
+                                                            └─HTTPS─▶ ECR, Secrets Manager, CloudWatch Logs
 ```
 
-Everything runs in the account's default VPC, with no NAT gateway. The task gets a public IP
-to reach AWS APIs, but its security group only accepts port 3000 from the load balancer. The
-database is private and only accepts port 5432 from the task.
+Everything runs in the account's default VPC, with no NAT gateway. Visitors use the
+`*.cloudfront.net` URL (`app_url` output) over HTTPS; the load balancer only accepts CloudFront's
+origin-facing addresses. The task gets a public IP to reach AWS APIs, but its security group
+only accepts port 3000 from the load balancer. The database is private and only accepts port
+5432 from the task.
 
 ## Prerequisites
 
@@ -112,9 +114,9 @@ logs ~1. Destroy it after the demo.
 
 ## Known limitations
 
-- **HTTP only.** Passwords and session cookies cross the network in plain text. Before real
-  members sign in, add HTTPS: an ACM certificate and a 443 listener (needs a domain), or
-  CloudFront with its default certificate in front of the load balancer.
+- **CloudFront to ALB is plain HTTP** inside AWS's network. Visitors always get HTTPS. With a
+  domain, add an ACM certificate and a 443 listener and switch the origin to `https-only`.
+- **CloudFront takes 5 to 10 minutes** to deploy on the first `apply`.
 - **Single-AZ RDS** with 1-day backups, no deletion protection and no final snapshot.
 - **One task**, no autoscaling.
 - **The app connects as the RDS master user.** RDS rotates that password every 7 days and

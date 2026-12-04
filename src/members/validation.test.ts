@@ -46,18 +46,25 @@ describe("input validation", () => {
 
 describe("database configuration", () => {
   it("prefers DATABASE_URL", () => {
-    expect(databaseUrlFromEnv({ DATABASE_URL: "postgres://a:b@h:5432/d", DB_HOST: "ignored" })).toBe(
+    expect(databaseUrlFromEnv({ NODE_ENV: "test", DATABASE_URL: "postgres://a:b@h:5432/d", DB_HOST: "ignored" })).toBe(
       "postgres://a:b@h:5432/d",
     );
   });
 
   it("builds a URL from the DB_* parts injected by ECS, encoding credentials", () => {
     expect(
-      databaseUrlFromEnv({ DB_HOST: "db.internal", DB_PORT: "5432", DB_NAME: "sea", DB_USER: "app", DB_PASSWORD: "p@ss/w:rd" }),
+      databaseUrlFromEnv({
+        NODE_ENV: "test",
+        DB_HOST: "db.internal",
+        DB_PORT: "5432",
+        DB_NAME: "sea",
+        DB_USER: "app",
+        DB_PASSWORD: "p@ss/w:rd",
+      }),
     ).toBe("postgres://app:p%40ss%2Fw%3Ard@db.internal:5432/sea");
   });
 
   it("falls back to embedded PGlite when nothing is configured", () => {
-    expect(databaseUrlFromEnv({})).toBeUndefined();
+    expect(databaseUrlFromEnv({ NODE_ENV: "test" })).toBeUndefined();
   });
 });

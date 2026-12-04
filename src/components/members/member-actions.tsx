@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckIcon, RotateCcwIcon, Trash2Icon, UserMinusIcon, XIcon } from "lucide-react";
-import { useState, useTransition } from "react";
+import { type ReactElement, useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
   approveMemberAction,
@@ -21,17 +21,12 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import type { MemberSummary, PermissionName, RoleName } from "@/members";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import type { MemberSummary, RoleName } from "@/members";
 import { ROLE_ORDER } from "@/lib/labels";
-import { PermissionGate } from "./permission-gate";
+import type { MemberAction } from "@/lib/member-controls";
 
 type ActionResult = { ok: true; message: string } | { ok: false; error: string };
-
-interface MemberActionsProps {
-  slug: string;
-  member: MemberSummary;
-  permissions: PermissionName[];
-}
 
 function useMemberAction() {
   const [pending, startTransition] = useTransition();
@@ -46,17 +41,20 @@ function useMemberAction() {
   return { pending, run };
 }
 
-export function RoleSelect({ slug, member, permissions }: MemberActionsProps) {
+/** Rendered only for viewers with roles.assign; everyone else sees the role as a label. */
+export function RoleSelect({ slug, member }: { slug: string; member: MemberSummary }) {
   const { pending, run } = useMemberAction();
-  const missing = permissions.includes("roles.assign") ? undefined : "roles.assign";
-
-  const select = (
+  return (
     <Select
       value={member.role}
-      disabled={Boolean(missing) || pending}
+      disabled={pending}
       onValueChange={(role) => run(() => assignRoleAction(slug, member.userId, role as RoleName))}
     >
-      <SelectTrigger size="sm" className="w-[7.75rem] font-mono text-xs" aria-label={`Rol de ${member.name}`}>
+      <SelectTrigger
+        size="sm"
+        className="h-11! w-[8rem] bg-card font-mono text-xs md:h-8! md:w-[7.25rem]"
+        aria-label={`Rol de ${member.name}`}
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -70,19 +68,11 @@ export function RoleSelect({ slug, member, permissions }: MemberActionsProps) {
       </SelectContent>
     </Select>
   );
-
-  return missing ? (
-    <PermissionGate label="Cambiar rol" missing={missing}>
-      {select}
-    </PermissionGate>
-  ) : (
-    select
-  );
 }
 
-type Confirmation = "deactivate" | "delete" | "reject" | null;
+type Confirmation = Extract<MemberAction, "reject" | "deactivate" | "delete">;
 
-const CONFIRM_COPY: Record<Exclude<Confirmation, null>, { title: string; body: string; action: string }> = {
+const CONFIRM_COPY: Record<Confirmation, { title: string; body: string; action: string }> = {
   deactivate: {
     title: "¿Dar de baja a {name}?",
     body: "Dejará de tener acceso al club. Su historial se conserva y podrás reactivarlo cuando quieras.",
@@ -100,18 +90,37 @@ const CONFIRM_COPY: Record<Exclude<Confirmation, null>, { title: string; body: s
   },
 };
 
-export function MemberActions({ slug, member, permissions }: MemberActionsProps) {
-  const { pending, run } = useMemberAction();
-  const [confirmation, setConfirmation] = useState<Confirmation>(null);
+function IconAction({ label, onClick, disabled, children }: {
+  label: string;
+  onClick: () => void;
+  disabled: boolean;
+  children: ReactElement;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          size="icon"
+          variant="ghost"
+          aria-label={label}
+          disabled={disabled}
+          onClick={onClick}
+          className="size-11 text-muted-foreground hover:text-foreground md:size-8"
+        >
+          {children}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  );
+}
 
-  const can = (permission: PermissionName) => permissions.includes(permission);
-  // Approving or reactivating someone above MEMBER also needs roles.assign.
-  const statusChangeMissing: PermissionName | undefined = !can("members.update")
-    ? "members.update"
-    : member.role !== "MEMBER" && !can("roles.assign")
-      ? "roles.assign"
-      : undefined;
-  const removeMissing: PermissionName | undefined = can("members.delete") ? undefined : "members.delete";
+/** The row actions the viewer may run on this person (see memberControls). Renders nothing when there are none. */
+export function MemberActions({ slug, member, actions }: { slug: string; member: MemberSummary; actions: MemberAction[] }) {
+  const { pending, run } = useMemberAction();
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+
+  if (actions.length === 0) return null;
 
   function confirm() {
     if (!confirmation) return;
@@ -123,74 +132,42 @@ export function MemberActions({ slug, member, permissions }: MemberActionsProps)
 
   return (
     <div className="flex items-center justify-end gap-1">
-      {member.status === "pending" ? (
-        <>
-          <PermissionGate label="Aprobar solicitud" missing={statusChangeMissing}>
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={Boolean(statusChangeMissing) || pending}
-              onClick={() => run(() => approveMemberAction(slug, member.userId))}
-            >
-              <CheckIcon data-icon="inline-start" />
-              Aprobar
-            </Button>
-          </PermissionGate>
-          <PermissionGate label="Rechazar solicitud" missing={removeMissing}>
-            <Button
-              size="icon-sm"
-              variant="ghost"
-              aria-label={`Rechazar la solicitud de ${member.name}`}
-              disabled={Boolean(removeMissing) || pending}
-              onClick={() => setConfirmation("reject")}
-            >
-              <XIcon />
-            </Button>
-          </PermissionGate>
-        </>
+      {actions.includes("approve") ? (
+        <Button
+          variant="outline"
+          disabled={pending}
+          onClick={() => run(() => approveMemberAction(slug, member.userId))}
+          className="h-11 md:h-8"
+        >
+          <CheckIcon data-icon="inline-start" aria-hidden />
+          Aprobar
+        </Button>
       ) : null}
-
-      {member.status === "inactive" ? (
-        <PermissionGate label="Reactivar" missing={statusChangeMissing}>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={Boolean(statusChangeMissing) || pending}
-            onClick={() => run(() => reactivateMemberAction(slug, member.userId))}
-          >
-            <RotateCcwIcon data-icon="inline-start" />
-            Reactivar
-          </Button>
-        </PermissionGate>
+      {actions.includes("reject") ? (
+        <IconAction label={`Rechazar la solicitud de ${member.name}`} disabled={pending} onClick={() => setConfirmation("reject")}>
+          <XIcon aria-hidden />
+        </IconAction>
       ) : null}
-
-      {member.status === "active" ? (
-        <PermissionGate label="Dar de baja" missing={removeMissing}>
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            aria-label={`Dar de baja a ${member.name}`}
-            disabled={Boolean(removeMissing) || pending}
-            onClick={() => setConfirmation("deactivate")}
-          >
-            <UserMinusIcon />
-          </Button>
-        </PermissionGate>
+      {actions.includes("reactivate") ? (
+        <Button
+          variant="outline"
+          disabled={pending}
+          onClick={() => run(() => reactivateMemberAction(slug, member.userId))}
+          className="h-11 md:h-8"
+        >
+          <RotateCcwIcon data-icon="inline-start" aria-hidden />
+          Reactivar
+        </Button>
       ) : null}
-
-      {member.status !== "pending" ? (
-        <PermissionGate label="Eliminar del club" missing={removeMissing}>
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            className="hover:text-destructive"
-            aria-label={`Eliminar a ${member.name} del club`}
-            disabled={Boolean(removeMissing) || pending}
-            onClick={() => setConfirmation("delete")}
-          >
-            <Trash2Icon />
-          </Button>
-        </PermissionGate>
+      {actions.includes("deactivate") ? (
+        <IconAction label={`Dar de baja a ${member.name}`} disabled={pending} onClick={() => setConfirmation("deactivate")}>
+          <UserMinusIcon aria-hidden />
+        </IconAction>
+      ) : null}
+      {actions.includes("delete") ? (
+        <IconAction label={`Eliminar a ${member.name} del club`} disabled={pending} onClick={() => setConfirmation("delete")}>
+          <Trash2Icon aria-hidden />
+        </IconAction>
       ) : null}
 
       <AlertDialog open={confirmation !== null} onOpenChange={(open) => (open ? null : setConfirmation(null))}>

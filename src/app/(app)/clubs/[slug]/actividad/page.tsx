@@ -2,23 +2,28 @@ import { HistoryIcon, LockIcon } from "lucide-react";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
-import { listAuditLog, type AuditEntry } from "@/members";
+import { type AuditEntry, listAuditLog } from "@/members";
 import { loadClub, loadPermissions } from "@/lib/club-data";
 import { getDb } from "@/lib/db";
 import { requireSession } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Actividad" };
 
-const timeFormat = new Intl.DateTimeFormat("es-ES", {
+const dayFormat = new Intl.DateTimeFormat("es-ES", {
+  weekday: "long",
   day: "numeric",
-  month: "short",
-  hour: "2-digit",
-  minute: "2-digit",
+  month: "long",
+  year: "numeric",
   timeZone: "Europe/Madrid",
 });
+const timeFormat = new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" });
 
 function Name({ children }: { children: ReactNode }) {
   return <span className="font-medium text-foreground">{children}</span>;
+}
+
+function Code({ children }: { children: ReactNode }) {
+  return <code className="rounded-sm bg-muted px-1 py-px font-mono text-xs text-foreground">{children}</code>;
 }
 
 function describe(entry: AuditEntry): ReactNode {
@@ -50,7 +55,7 @@ function describe(entry: AuditEntry): ReactNode {
           {from && to ? (
             <>
               {" "}
-              de <code className="font-mono text-xs">{from}</code> a <code className="font-mono text-xs">{to}</code>
+              de <Code>{from}</Code> a <Code>{to}</Code>
             </>
           ) : null}
         </>
@@ -58,10 +63,22 @@ function describe(entry: AuditEntry): ReactNode {
     default:
       return (
         <>
-          {actor} · <code className="font-mono text-xs">{entry.action}</code>
+          {actor}: <Code>{entry.action}</Code>
         </>
       );
   }
+}
+
+/** Groups entries (newest first) by their day in Madrid, keeping the order. */
+function byDay(entries: AuditEntry[]): { day: string; entries: AuditEntry[] }[] {
+  const groups: { day: string; entries: AuditEntry[] }[] = [];
+  for (const entry of entries) {
+    const day = dayFormat.format(entry.createdAt);
+    const last = groups.at(-1);
+    if (last?.day === day) last.entries.push(entry);
+    else groups.push({ day, entries: [entry] });
+  }
+  return groups;
 }
 
 export default async function ActivityPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -72,7 +89,7 @@ export default async function ActivityPage({ params }: { params: Promise<{ slug:
 
   if (!permissions.includes("club.manage")) {
     return (
-      <Empty className="border border-solid bg-card">
+      <Empty className="rounded-xl border border-solid bg-card py-14">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <LockIcon />
@@ -89,40 +106,53 @@ export default async function ActivityPage({ params }: { params: Promise<{ slug:
 
   const entries = await listAuditLog(await getDb(), user.id, club.id);
 
-  if (entries.length === 0) {
-    return (
-      <Empty className="border border-solid bg-card">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <HistoryIcon />
-          </EmptyMedia>
-          <EmptyTitle>Todavía no hay actividad</EmptyTitle>
-          <EmptyDescription>Cada alta, baja o cambio de rol aparecerá aquí.</EmptyDescription>
-        </EmptyHeader>
-      </Empty>
-    );
-  }
-
   return (
     <section aria-labelledby="activity-heading" className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 id="activity-heading" className="text-xl">
+        <h2 id="activity-heading" className="text-base">
           Registro de actividad
         </h2>
         <p className="text-sm text-muted-foreground">
-          Cada cambio de miembros y roles se guarda en la misma transacción que el cambio. Los más recientes primero.
+          Cada cambio de miembros y roles se guarda en la misma transacción que el cambio. Lo más reciente, primero.
         </p>
       </div>
-      <ol className="border bg-card">
-        {entries.map((entry) => (
-          <li key={entry.id} className="grid gap-1 border-b px-4 py-3 last:border-b-0 sm:grid-cols-[9rem_1fr] sm:gap-4">
-            <time dateTime={entry.createdAt.toISOString()} className="font-mono text-xs text-muted-foreground sm:pt-0.5">
-              {timeFormat.format(entry.createdAt)}
-            </time>
-            <p className="text-sm text-muted-foreground">{describe(entry)}</p>
-          </li>
-        ))}
-      </ol>
+      {entries.length === 0 ? (
+        <Empty className="rounded-xl border border-solid bg-card py-14">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <HistoryIcon />
+            </EmptyMedia>
+            <EmptyTitle>Todavía no hay actividad</EmptyTitle>
+            <EmptyDescription>Cada alta, baja o cambio de rol aparecerá aquí.</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      ) : (
+        <div className="overflow-hidden rounded-xl border bg-card">
+          {byDay(entries).map((group) => (
+            <section key={group.day} aria-label={group.day}>
+              <h3 className="border-b bg-muted/70 px-4 py-2 text-xs font-medium text-muted-foreground first-letter:uppercase">
+                {group.day}
+              </h3>
+              <ol>
+                {group.entries.map((entry) => (
+                  <li
+                    key={entry.id}
+                    className="grid gap-1 border-b px-4 py-3 text-sm last:border-b-0 sm:grid-cols-[5rem_minmax(0,1fr)] sm:gap-4"
+                  >
+                    <time
+                      dateTime={entry.createdAt.toISOString()}
+                      className="font-mono text-xs text-muted-foreground tabular-nums sm:pt-0.5"
+                    >
+                      {timeFormat.format(entry.createdAt)}
+                    </time>
+                    <p className="text-muted-foreground">{describe(entry)}</p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

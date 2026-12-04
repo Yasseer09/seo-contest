@@ -21,30 +21,39 @@ export default async function RolesPage({ params }: { params: Promise<{ slug: st
   return (
     <section aria-labelledby="roles-heading" className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 id="roles-heading" className="text-xl">
+        <h2 id="roles-heading" className="text-base">
           Qué puede hacer cada rol
         </h2>
         <p className="text-sm text-muted-foreground">
           Los permisos se comprueban en el servidor en cada acción.
-          {myRole ? " Tu columna está resaltada." : ""}
+          {myRole ? " Tu columna aparece marcada." : ""}
         </p>
       </div>
-      <div className="border bg-card">
-        <Table>
-          <TableHeader>
+      <div className="overflow-hidden rounded-xl border bg-card">
+        <Table className="table-fixed">
+          <TableHeader className="bg-muted/70">
             <TableRow className="hover:bg-transparent">
-              <TableHead className="min-w-[14rem] pl-4">Permiso</TableHead>
+              <TableHead className="h-auto w-[44%] py-3 pl-4 align-bottom text-xs text-muted-foreground md:w-auto">
+                Permiso
+              </TableHead>
               {matrix.map(({ role }) => (
                 <TableHead
                   key={role}
                   scope="col"
-                  className={cn("w-28 text-center", role === myRole && "bg-brand/10")}
-                  aria-label={role === myRole ? `${role}, tu rol` : role}
+                  className={cn(
+                    "h-auto py-3 text-center align-bottom whitespace-normal md:w-[22%] md:text-left",
+                    role === myRole && "bg-accent",
+                  )}
                 >
-                  <div className="flex flex-col items-center gap-1 py-2">
-                    <RoleBadge role={role} />
-                    {role === myRole ? <span className="font-mono text-[0.7rem] text-foreground">tu rol</span> : null}
-                  </div>
+                  <span className="flex flex-col items-center gap-1.5 md:items-start">
+                    <span className="flex items-center gap-2">
+                      <RoleBadge role={role} />
+                      {role === myRole ? <span className="text-xs font-medium text-foreground">Tu rol</span> : null}
+                    </span>
+                    <span className="hidden text-xs font-normal text-muted-foreground md:block">
+                      {ROLE_SUMMARIES[role]}
+                    </span>
+                  </span>
                 </TableHead>
               ))}
             </TableRow>
@@ -53,19 +62,27 @@ export default async function RolesPage({ params }: { params: Promise<{ slug: st
             {PERMISSION_ORDER.map((permission) => (
               <TableRow key={permission}>
                 <TableCell className="py-3 pl-4 whitespace-normal">
-                  <div className="flex flex-col gap-0.5">
+                  <span className="flex flex-col gap-0.5">
                     <span className="text-foreground">{PERMISSION_DESCRIPTIONS[permission]}</span>
                     <code className="font-mono text-xs text-muted-foreground">{permission}</code>
-                  </div>
+                  </span>
                 </TableCell>
                 {matrix.map(({ role, permissions }) => {
                   const granted = permissions.includes(permission);
                   return (
-                    <TableCell key={role} className={cn("text-center", role === myRole && "bg-brand/10")}>
+                    <TableCell key={role} className={cn("text-center md:text-left", role === myRole && "bg-accent")}>
                       {granted ? (
-                        <CheckIcon aria-label="Sí" className="mx-auto size-4 text-foreground" />
+                        <span className="inline-flex items-center gap-1.5 text-foreground">
+                          <CheckIcon aria-hidden className="size-4" />
+                          <span className="hidden text-xs md:inline">Sí</span>
+                          <span className="sr-only md:hidden">Sí</span>
+                        </span>
                       ) : (
-                        <MinusIcon aria-label="No" className="mx-auto size-4 text-muted-foreground/60" />
+                        <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                          <MinusIcon aria-hidden className="size-4" />
+                          <span className="hidden text-xs md:inline">No</span>
+                          <span className="sr-only md:hidden">No</span>
+                        </span>
                       )}
                     </TableCell>
                   );
@@ -75,13 +92,13 @@ export default async function RolesPage({ params }: { params: Promise<{ slug: st
           </TableBody>
         </Table>
       </div>
-      <dl className="grid gap-px border bg-border sm:grid-cols-3">
+      <dl className="flex flex-col gap-3 md:hidden">
         {matrix.map(({ role }) => (
-          <div key={role} className="flex flex-col gap-1.5 bg-card p-4">
-            <dt>
+          <div key={role} className="flex items-start gap-3 text-sm">
+            <dt className="w-20 shrink-0">
               <RoleBadge role={role} />
             </dt>
-            <dd className="text-sm text-muted-foreground">{ROLE_SUMMARIES[role]}</dd>
+            <dd className="text-muted-foreground">{ROLE_SUMMARIES[role]}</dd>
           </div>
         ))}
       </dl>

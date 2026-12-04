@@ -8,6 +8,8 @@ import {
   approveMembership,
   assignRole,
   getClubBySlug,
+  inviteToClub,
+  isDomainError,
   reactivateMember,
   removeMember,
   requestMembership,
@@ -115,4 +117,38 @@ export async function removeMemberAction(
       ? `${member.name} ya no forma parte de ${club.name}.`
       : `Has dado de baja a ${member.name}. Su historial se conserva.`;
   });
+}
+
+export type InviteResult =
+  | { ok: true; message: string; link: string; expiresAt: string }
+  | { ok: false; error: string };
+
+/**
+ * Invites an email without an SEA account. The server fixes the role (MEMBER) and checks
+ * members.create; inviting the same email twice renews the link instead of duplicating it.
+ */
+export async function inviteMemberAction(slug: string, email: string): Promise<InviteResult> {
+  const { user } = await requireSession();
+  const parsedSlug = slugSchema.safeParse(slug);
+  if (!parsedSlug.success) return { ok: false, error: "Ese club no existe." };
+  const parsedEmail = emailSchema.safeParse(email);
+  if (!parsedEmail.success) return { ok: false, error: "Escribe un email válido." };
+  try {
+    const db = await getDb();
+    const club = await getClubBySlug(db, parsedSlug.data);
+    const invitation = await inviteToClub(db, user.id, club.id, parsedEmail.data);
+    const base = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
+    return {
+      ok: true,
+      message: `Invitación creada para ${invitation.email}.`,
+      link: new URL(`/invitacion/${invitation.token}`, base).toString(),
+      expiresAt: invitation.expiresAt.toISOString(),
+    };
+  } catch (error) {
+    if (isDomainError(error) && error.details.reason === "ACCOUNT_EXISTS") {
+      return { ok: false, error: "Ese email ya tiene cuenta SEA: usa «Añadir» para darlo de alta." };
+    }
+    const result = toActionError(error);
+    return { ok: false, error: result.ok ? "Algo ha fallado. Inténtalo de nuevo." : result.error };
+  }
 }

@@ -6,10 +6,15 @@ import { nextCookies } from "better-auth/next-js";
 import { eq } from "drizzle-orm";
 import type { Database } from "@/db/client";
 import { accounts, sessions, users, verifications } from "@/db/schema";
+import { hasOpenInvitation } from "@/members";
 import { getDb } from "./db";
+import { sendEmail } from "./mailer";
 
 /** Error code returned when a deactivated account tries to sign in. */
 export const ACCOUNT_INACTIVE = "ACCOUNT_INACTIVE";
+
+/** Error code returned when someone signs up without an open club invitation for that email. */
+export const INVITATION_REQUIRED = "INVITATION_REQUIRED";
 
 function createAuth(db: Database) {
   return betterAuth({
@@ -20,9 +25,30 @@ function createAuth(db: Database) {
       provider: "pg",
       schema: { user: users, session: sessions, account: accounts, verification: verifications },
     }),
-    // No public registration: accounts come from the seed or from an administrator.
-    emailAndPassword: { enabled: true, disableSignUp: true },
+    // Sign-up exists only for invited emails: the user.create hook below refuses everyone else.
+    emailAndPassword: { enabled: true },
+    emailVerification: {
+      sendOnSignUp: true,
+      autoSignInAfterVerification: true,
+      expiresIn: 60 * 60 * 24,
+      sendVerificationEmail: async ({ user, url }) => {
+        await sendEmail({
+          to: user.email,
+          subject: "Verifica tu email para entrar en SEA",
+          text: `Hola, ${user.name}. Abre este enlace para verificar tu email y aceptar tu invitación:\n${url}\n\nCaduca en 24 horas.`,
+        });
+      },
+    },
     databaseHooks: {
+      user: {
+        create: {
+          before: async (user) => {
+            if (!(await hasOpenInvitation(db, user.email))) {
+              throw new APIError("FORBIDDEN", { code: INVITATION_REQUIRED, message: INVITATION_REQUIRED });
+            }
+          },
+        },
+      },
       session: {
         create: {
           // A correct password is not enough: deactivated accounts never get a session.

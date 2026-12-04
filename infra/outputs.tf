@@ -1,6 +1,11 @@
 output "app_url" {
-  description = "Public URL of the app (HTTP)."
-  value       = "http://${aws_lb.app.dns_name}"
+  description = "Public URL of the app (HTTPS through CloudFront)."
+  value       = "https://${aws_cloudfront_distribution.app.domain_name}"
+}
+
+output "alb_dns_name" {
+  description = "Load balancer DNS name. Only CloudFront may reach it."
+  value       = aws_lb.app.dns_name
 }
 
 output "aws_region" {

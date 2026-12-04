@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { ClubNav } from "@/components/clubs/club-nav";
 import { RoleBadge } from "@/components/role-badge";
@@ -25,9 +26,13 @@ export default async function ClubLayout({
       <div className="flex flex-col gap-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-2">
-            <p className="font-mono text-sm text-muted-foreground">
-              Club <span aria-hidden>/</span> <span className="text-foreground">{club.slug}</span>
-            </p>
+            <Link
+              href="/clubs"
+              className="inline-flex w-fit items-center gap-1.5 py-1 font-mono text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <span aria-hidden>←</span>
+              Volver a clubes
+            </Link>
             <h1 className="text-3xl break-words sm:text-4xl">{club.name}</h1>
           </div>
           {membership ? (

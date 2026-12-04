@@ -1,15 +1,17 @@
-import Link from "next/link";
-
-export function Wordmark({ href = "/clubs" }: { href?: string }) {
+/** The SEA square and the product name, for the ink frame outside the app (login, 404). */
+export function BrandMark() {
   return (
-    <Link href={href} className="group flex items-center gap-2.5 font-mono text-sm" aria-label="SEA · Miembros y roles, ir a mis clubes">
-      <span aria-hidden className="grid size-8 place-items-center bg-brand font-semibold text-brand-foreground">
+    <div className="flex items-center gap-3">
+      <span
+        aria-hidden
+        className="grid size-9 shrink-0 place-items-center rounded-md bg-brand text-base font-bold text-brand-foreground"
+      >
         S
       </span>
-      <span className="font-semibold tracking-wide">SEA</span>
-      <span aria-hidden className="hidden text-muted-foreground sm:inline">
-        / Miembros y roles
+      <span className="grid leading-tight">
+        <span className="text-sm font-semibold text-sidebar-accent-foreground">SEA</span>
+        <span className="text-xs text-sidebar-muted">Miembros y roles</span>
       </span>
-    </Link>
+    </div>
   );
 }

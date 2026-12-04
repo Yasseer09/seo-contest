@@ -10,7 +10,7 @@ export function RequestAccessButton({ slug }: { slug: string }) {
   const [pending, startTransition] = useTransition();
   return (
     <Button
-      className="font-mono"
+      className="h-10"
       disabled={pending}
       onClick={() =>
         startTransition(async () => {

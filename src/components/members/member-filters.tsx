@@ -46,7 +46,7 @@ export function MemberFilters({ values }: { values: MemberFilterValues }) {
 
   return (
     <search className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-      <div className="relative sm:w-72">
+      <div className="relative sm:w-80">
         <SearchIcon aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           type="search"
@@ -55,7 +55,7 @@ export function MemberFilters({ values }: { values: MemberFilterValues }) {
           placeholder="Buscar por nombre o email"
           aria-label="Buscar miembros por nombre o email"
           maxLength={100}
-          className="h-9 pl-8"
+          className="h-11 bg-card pl-8 md:h-9"
         />
       </div>
       <div className="flex gap-2">
@@ -63,7 +63,7 @@ export function MemberFilters({ values }: { values: MemberFilterValues }) {
           value={values.role ?? ALL}
           onValueChange={(role) => navigate({ ...values, q: query.trim() || undefined, role: role === ALL ? undefined : (role as RoleName) })}
         >
-          <SelectTrigger className="h-9 flex-1 sm:w-40 sm:flex-none" aria-label="Filtrar por rol">
+          <SelectTrigger className="h-11! flex-1 bg-card sm:w-40 sm:flex-none md:h-9!" aria-label="Filtrar por rol">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -83,7 +83,7 @@ export function MemberFilters({ values }: { values: MemberFilterValues }) {
             navigate({ ...values, q: query.trim() || undefined, status: status === ALL ? undefined : (status as MembershipStatus) })
           }
         >
-          <SelectTrigger className="h-9 flex-1 sm:w-40 sm:flex-none" aria-label="Filtrar por estado">
+          <SelectTrigger className="h-11! flex-1 bg-card sm:w-44 sm:flex-none md:h-9!" aria-label="Filtrar por estado">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -101,7 +101,7 @@ export function MemberFilters({ values }: { values: MemberFilterValues }) {
       {filtered ? (
         <Button
           variant="ghost"
-          className="h-9 self-start"
+          className="h-11 self-start md:h-9"
           onClick={() => {
             setQuery("");
             navigate({});

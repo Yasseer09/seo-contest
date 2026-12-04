@@ -7,6 +7,7 @@ export interface MemberSummary {
   userId: string;
   name: string;
   email: string;
+  image: string | null;
   role: RoleName;
   status: MembershipStatus;
 }

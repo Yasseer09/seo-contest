@@ -33,7 +33,7 @@ export default async function ClubsPage() {
       </div>
 
       {clubs.length === 0 ? (
-        <Empty className="border bg-card">
+        <Empty className="border border-solid bg-card">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <UsersIcon />

@@ -72,7 +72,7 @@ export default async function ActivityPage({ params }: { params: Promise<{ slug:
 
   if (!permissions.includes("club.manage")) {
     return (
-      <Empty className="border bg-card">
+      <Empty className="border border-solid bg-card">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <LockIcon />
@@ -91,7 +91,7 @@ export default async function ActivityPage({ params }: { params: Promise<{ slug:
 
   if (entries.length === 0) {
     return (
-      <Empty className="border bg-card">
+      <Empty className="border border-solid bg-card">
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <HistoryIcon />

@@ -28,7 +28,8 @@ export function PermissionGate({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <span tabIndex={0} className="inline-flex rounded-sm" aria-label={`${label}: necesitas el permiso ${missing}`}>
+        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: disabled controls cannot take focus, so this wrapper does, letting keyboard users read why. */}
+        <span tabIndex={0} className="inline-flex rounded-sm">
           {children}
         </span>
       </TooltipTrigger>

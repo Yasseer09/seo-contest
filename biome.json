@@ -12,8 +12,5 @@
   "formatter": { "enabled": false },
   "assist": { "enabled": false },
   "css": { "parser": { "tailwindDirectives": true } },
-  "linter": {
-    "enabled": true,
-    "rules": { "recommended": true }
-  }
+  "linter": { "enabled": true }
 }

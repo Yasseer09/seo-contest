@@ -40,7 +40,7 @@ export default async function LoginPage() {
       <main className="mx-auto grid w-full max-w-6xl flex-1 gap-0 px-4 pb-12 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:pt-8">
         <section className="flex flex-col justify-between gap-10 bg-foreground p-6 text-background sm:p-10 lg:min-h-[34rem]">
           <div className="flex flex-col gap-4">
-            <p className="font-mono text-sm text-brand">Módulo 3 · Plataforma SEA</p>
+            <p className="font-mono text-sm text-brand-text">Módulo 3 · Plataforma SEA</p>
             <h1 className="text-4xl leading-tight sm:text-5xl">Miembros y roles</h1>
             <p className="max-w-md text-base leading-relaxed opacity-80">
               Quién está en cada club, qué rol tiene y qué puede hacer. Cada cambio queda registrado.
@@ -49,7 +49,7 @@ export default async function LoginPage() {
           <dl className="grid gap-px border border-background/20 bg-background/20 text-sm sm:grid-cols-3">
             {ROLE_ORDER.map((role) => (
               <div key={role} className="flex flex-col gap-1 bg-foreground p-3">
-                <dt className="font-mono text-xs text-brand">{role}</dt>
+                <dt className="font-mono text-xs text-brand-text">{role}</dt>
                 <dd className="leading-snug opacity-80">{ROLE_SUMMARIES[role]}</dd>
               </div>
             ))}

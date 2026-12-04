@@ -9,7 +9,7 @@ export default function NotFound() {
         <Wordmark />
       </header>
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-start justify-center gap-4 px-4 pb-24 sm:px-6">
-        <p className="font-mono text-sm text-brand">404</p>
+        <p className="font-mono text-sm text-brand-text">404</p>
         <h1 className="text-3xl sm:text-4xl">Esta página no existe</h1>
         <p className="text-muted-foreground">Puede que el enlace esté mal escrito o que la página se haya movido.</p>
         <Button asChild>

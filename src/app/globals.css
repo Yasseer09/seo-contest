@@ -4,8 +4,9 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Palette and type follow seabuilds.com: near-black ink, paper white, grid-paper lines,
-   the SEA red as the single accent, monospace headings over a clean sans body. */
+/* Palette and type follow seabuilds.com: near-black ink, paper white, the SEA red as the
+   single accent, monospace headings over a clean sans body. The sidebar is ink, the content
+   sits in a paper box inset from it. */
 @theme inline {
   --font-sans: var(--font-noto-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-noto-mono), ui-monospace, Menlo, monospace;
@@ -14,6 +15,14 @@
   --color-brand-foreground: var(--brand-foreground);
   --color-brand-text: var(--brand-text);
   --color-grid: var(--grid);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-ring: var(--ring);
@@ -73,6 +82,14 @@
   --input: rgb(22 29 38 / 0.5);
   --ring: #1a8fe3;
   --radius: 0.125rem;
+  --sidebar: #161d26;
+  --sidebar-foreground: #eceef1;
+  --sidebar-primary: #ff462e;
+  --sidebar-primary-foreground: #161d26;
+  --sidebar-accent: #232c37;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 0.1);
+  --sidebar-ring: #42b4ff;
   color-scheme: light;
 }
 
@@ -103,6 +120,14 @@
   --border: rgb(255 255 255 / 0.14);
   --input: rgb(255 255 255 / 0.36);
   --ring: #42b4ff;
+  --sidebar: #080b0f;
+  --sidebar-foreground: #eceef1;
+  --sidebar-primary: #ff462e;
+  --sidebar-primary-foreground: #161d26;
+  --sidebar-accent: #1a222b;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 0.1);
+  --sidebar-ring: #42b4ff;
   color-scheme: dark;
 }
 
@@ -116,11 +141,6 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
-    background-image:
-      linear-gradient(var(--grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-    background-size: var(--cell) var(--cell);
-    background-attachment: fixed;
   }
   h1,
   h2,

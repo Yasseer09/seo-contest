@@ -104,6 +104,7 @@ describe("listMembers", () => {
       userId: userIds.pablo,
       name: "Pablo Torres",
       email: "pablo.torres@sea.example",
+      image: "/avatars/pablo.svg",
       role: "MEMBER",
       status: "active",
     });
@@ -122,7 +123,7 @@ describe("listMembers", () => {
     const members = await listMembers(t.db, userIds.lucia, clubIds.robotica);
 
     for (const member of members) {
-      expect(Object.keys(member).sort()).toEqual(["email", "name", "role", "status", "userId"]);
+      expect(Object.keys(member).sort()).toEqual(["email", "image", "name", "role", "status", "userId"]);
     }
     expect(JSON.stringify(members)).not.toContain("scrypt");
   });

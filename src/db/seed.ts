@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { inArray } from "drizzle-orm";
+import { inArray, sql } from "drizzle-orm";
 import type { Database } from "./client";
 import { clubs, memberships, users, type MembershipStatus, type RoleName, type UserStatus } from "./schema";
 
@@ -12,19 +12,19 @@ export const SEED_CLUBS = [
 export type SeedClubSlug = (typeof SEED_CLUBS)[number]["slug"];
 
 export const SEED_USERS = [
-  { key: "lucia", name: "Lucía Martín", email: "lucia.martin@sea.example", status: "active" },
-  { key: "andres", name: "Andrés Romero", email: "andres.romero@sea.example", status: "active" },
-  { key: "javier", name: "Javier Ruiz", email: "javier.ruiz@sea.example", status: "active" },
-  { key: "pablo", name: "Pablo Torres", email: "pablo.torres@sea.example", status: "active" },
-  { key: "hugo", name: "Hugo Castillo", email: "hugo.castillo@sea.example", status: "inactive" },
-  { key: "diego", name: "Diego Fernández", email: "diego.fernandez@sea.example", status: "active" },
-  { key: "irene", name: "Irene Alonso", email: "irene.alonso@sea.example", status: "active" },
-  { key: "carmen", name: "Carmen Díaz", email: "carmen.diaz@sea.example", status: "active" },
-  { key: "marta", name: "Marta Gómez", email: "marta.gomez@sea.example", status: "active" },
-  { key: "elena", name: "Elena Navarro", email: "elena.navarro@sea.example", status: "active" },
-  { key: "sergio", name: "Sergio Moreno", email: "sergio.moreno@sea.example", status: "active" },
-  { key: "laura", name: "Laura Jiménez", email: "laura.jimenez@sea.example", status: "active" },
-] as const satisfies readonly { key: string; name: string; email: string; status: UserStatus }[];
+  { key: "lucia", name: "Lucía Martín", email: "lucia.martin@sea.example", status: "active", image: "/avatars/lucia.svg" },
+  { key: "andres", name: "Andrés Romero", email: "andres.romero@sea.example", status: "active", image: "/avatars/andres.svg" },
+  { key: "javier", name: "Javier Ruiz", email: "javier.ruiz@sea.example", status: "active", image: "/avatars/javier.svg" },
+  { key: "pablo", name: "Pablo Torres", email: "pablo.torres@sea.example", status: "active", image: "/avatars/pablo.svg" },
+  { key: "hugo", name: "Hugo Castillo", email: "hugo.castillo@sea.example", status: "inactive", image: "/avatars/hugo.svg" },
+  { key: "diego", name: "Diego Fernández", email: "diego.fernandez@sea.example", status: "active", image: "/avatars/diego.svg" },
+  { key: "irene", name: "Irene Alonso", email: "irene.alonso@sea.example", status: "active", image: "/avatars/irene.svg" },
+  { key: "carmen", name: "Carmen Díaz", email: "carmen.diaz@sea.example", status: "active", image: "/avatars/carmen.svg" },
+  { key: "marta", name: "Marta Gómez", email: "marta.gomez@sea.example", status: "active", image: "/avatars/marta.svg" },
+  { key: "elena", name: "Elena Navarro", email: "elena.navarro@sea.example", status: "active", image: "/avatars/elena.svg" },
+  { key: "sergio", name: "Sergio Moreno", email: "sergio.moreno@sea.example", status: "active", image: "/avatars/sergio.svg" },
+  { key: "laura", name: "Laura Jiménez", email: "laura.jimenez@sea.example", status: "active", image: "/avatars/laura.svg" },
+] as const satisfies readonly { key: string; name: string; email: string; status: UserStatus; image: string }[];
 
 export type SeedUserKey = (typeof SEED_USERS)[number]["key"];
 
@@ -73,8 +73,8 @@ export async function seedDemoData(db: Database): Promise<SeedResult> {
       .onConflictDoNothing({ target: clubs.slug });
     await tx
       .insert(users)
-      .values(SEED_USERS.map(({ name, email, status }) => ({ id: randomUUID(), name, email, status })))
-      .onConflictDoNothing({ target: users.email });
+      .values(SEED_USERS.map(({ name, email, status, image }) => ({ id: randomUUID(), name, email, status, image })))
+      .onConflictDoUpdate({ target: users.email, set: { image: sql`excluded.image` } });
 
     const clubRows = await tx
       .select({ id: clubs.id, slug: clubs.slug })

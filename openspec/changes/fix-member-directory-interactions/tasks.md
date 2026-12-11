@@ -7,5 +7,5 @@
 
 ## 2. Validation
 
-- [ ] 2.1 Run lint, typecheck, tests and build.
-- [ ] 2.2 Verify persistent role changes and read-only access in the browser demo.
+- [x] 2.1 Run lint, typecheck, tests and build.
+- [x] 2.2 Verify persistent role changes and read-only access in the browser demo.

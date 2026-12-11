@@ -10,7 +10,7 @@ Usa esta skill para implementar o revisar la visibilidad de acciones, una mutaci
 ## Sigue el contrato del servidor
 
 - Empieza en `src/members/index.ts`, `src/db/migrations/0001_reference_data.sql` y `docs/DATABASE.md`. El layout y la página del club obtienen el usuario con `requireSession()`. `src/lib/club-data.ts` carga los permisos con `getPermissions(db, userId, clubId)`. Las Server Actions de `src/app/(app)/clubs/[slug]/actions.ts` resuelven el club desde el slug, toman el actor de Better Auth y delegan la autorización a `@/members`.
-- Adapta `AddMemberDialog`, `RoleSelect`, `MemberActions` y `ClubNav` a los permisos efectivos y al estado del objetivo. Para cada cuenta, anota si el control es visible y si se puede usar. En el listado de solo lectura muestra el rol de cada persona y oculta los controles de mutación.
+- Comprueba que `src/lib/member-controls.ts` limita `AddMemberDialog`, `RoleSelect` y `MemberActions` según los permisos efectivos y el estado del objetivo. Para Actividad, revisa `src/components/shell/app-sidebar.tsx`. Para cada cuenta, anota si el control es visible y si se puede usar. En el listado de solo lectura muestra el rol de cada persona y oculta los controles de mutación.
 
 | Cuenta demo | Permisos esperados | Comprobación en la página |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ El servidor comprueba la pertenencia activa, el permiso de cada operación y la 
 
 ## Comprueba cambios de contexto y mutaciones
 
-1. Cambia de club con `ClubSwitcher` y comprueba título, filas, rol propio, acciones y cierre de ediciones anteriores. `loadPermissions` se memoriza por usuario y club con `cache()` de React por petición. El directorio carga filas en la página de servidor usando el slug y los filtros de URL. Mantén ese patrón y revisa esas dimensiones si cambia la estrategia de caché.
+1. Cambia de club desde «Tus clubes» en la barra lateral y comprueba título, filas, rol propio, acciones y cierre de ediciones anteriores. `loadPermissions` se memoriza por usuario y club con `cache()` de React por petición. El directorio carga filas en la página de servidor usando el slug y los filtros de URL. Mantén ese patrón y revisa esas dimensiones si cambia la estrategia de caché.
 2. En un cambio de rol, identifica club, persona y nuevo rol antes del envío. Revisa el comportamiento actual de `RoleSelect`, que envía al elegir una opción. Mantén el último rol confirmado durante la espera, bloquea otro envío para esa operación y actualiza la fila al confirmar el servidor. Ante rechazo debe seguir visible el valor previo, acompañado del motivo.
 3. Comprueba `LAST_ACTIVE_ADMIN` en `src/lib/action-result.ts` con un ADMIN autorizado. Si el servidor rechaza la degradación, ofrece un paso concreto como «Asigna primero otro administrador activo en este club». Comprueba que la fila conserva ADMIN tras recargar.
 4. Si el navegador puede controlar respuestas, sigue el recorrido D de `revisar-demo-de-clubes`. Libera la respuesta de Robótica después de que se vean el encabezado y una fila conocida de Ciberseguridad. Revisa también que un toast o una edición de Robótica no se atribuyan al club nuevo.

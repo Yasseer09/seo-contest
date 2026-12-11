@@ -26,6 +26,7 @@ export function MemberFilters({ values }: { values: MemberFilterValues }) {
   const debounce = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   function navigate(next: MemberFilterValues) {
+    clearTimeout(debounce.current);
     const params = new URLSearchParams();
     if (next.q) params.set("q", next.q);
     if (next.role) params.set("role", next.role);

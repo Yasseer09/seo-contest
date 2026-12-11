@@ -136,6 +136,7 @@ export function MemberActions({ slug, member, actions }: { slug: string; member:
         <Button
           variant="outline"
           disabled={pending}
+          aria-label={`Aprobar solicitud de ${member.name}`}
           onClick={() => run(() => approveMemberAction(slug, member.userId))}
           className="h-11 md:h-8"
         >
@@ -152,6 +153,7 @@ export function MemberActions({ slug, member, actions }: { slug: string; member:
         <Button
           variant="outline"
           disabled={pending}
+          aria-label={`Reactivar a ${member.name}`}
           onClick={() => run(() => reactivateMemberAction(slug, member.userId))}
           className="h-11 md:h-8"
         >
